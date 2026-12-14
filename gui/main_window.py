@@ -27,7 +27,7 @@ from .charts import BarChart
 from .theme import DARK_QSS, LIGHT_QSS
 
 APP_NAME = "FileNest"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 TAGLINE = "Organize Everything. Find Anything."
 
 
