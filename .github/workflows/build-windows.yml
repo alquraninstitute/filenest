@@ -1,0 +1,55 @@
+name: Build Windows EXE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PySide6 PyInstaller
+      - name: Run tests
+        run: python tests/test_filenest.py
+      - name: Build single-file EXE
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name "FileNest"
+          --icon assets/icon.ico --version-file version_info.txt
+          --add-data "assets;assets" main.py
+      - name: Build portable folder
+        run: >
+          pyinstaller --noconfirm --onedir --windowed --name "FileNest_Portable"
+          --icon assets/icon.ico --version-file version_info.txt
+          --add-data "assets;assets" main.py
+      - name: Package complete ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force FileNest_Complete_Package | Out-Null
+          Copy-Item dist/FileNest.exe FileNest_Complete_Package/
+          Copy-Item -Recurse dist/FileNest_Portable FileNest_Complete_Package/
+          Copy-Item README.md,INSTALLATION_GUIDE.md,USER_MANUAL.md,BUILD_GUIDE.md,CHANGELOG.md,requirements.txt FileNest_Complete_Package/
+          Copy-Item -Recurse LICENSES,Test_Data,assets FileNest_Complete_Package/
+          Compress-Archive -Path FileNest_Complete_Package -DestinationPath FileNest_Complete_Package.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileNest-Windows
+          path: |
+            dist/FileNest.exe
+            FileNest_Complete_Package.zip
+      - name: Create release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: FileNest v1.0.0
+          files: |
+            dist/FileNest.exe
+            FileNest_Complete_Package.zip
