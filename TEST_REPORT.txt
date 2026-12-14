@@ -1,0 +1,18 @@
+test_categories (__main__.ClassificationTests.test_categories) ... ok
+test_extension_structure_and_custom (__main__.ClassificationTests.test_extension_structure_and_custom) ... ok
+test_permission_error_handled (__main__.SafetyTests.test_permission_error_handled) ... ok
+test_protected_and_conflicts (__main__.SafetyTests.test_protected_and_conflicts) ... ok
+test_copy_verify_conflict_and_undo_copy (__main__.ScanOrganizeTests.test_copy_verify_conflict_and_undo_copy) ... ok
+test_custom_extension_persisted (__main__.ScanOrganizeTests.test_custom_extension_persisted) ... ok
+test_duplicates_exact_and_same_name (__main__.ScanOrganizeTests.test_duplicates_exact_and_same_name) ... ok
+test_insufficient_space_blocks_copy (__main__.ScanOrganizeTests.test_insufficient_space_blocks_copy) ... ok
+test_move_and_undo_move (__main__.ScanOrganizeTests.test_move_and_undo_move) ... ok
+test_nested_scan_urdu_and_destination_excluded (__main__.ScanOrganizeTests.test_nested_scan_urdu_and_destination_excluded) ... ok
+test_reports_branded (__main__.ScanOrganizeTests.test_reports_branded) ... ok
+test_skip_duplicates_policy (__main__.ScanOrganizeTests.test_skip_duplicates_policy) ... ok
+test_unique_destination_never_overwrites (__main__.ScanOrganizeTests.test_unique_destination_never_overwrites) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.022s
+
+OK
