@@ -18,15 +18,15 @@ def make_splash():
     from PySide6.QtGui import QPainter
     p = QPainter(pix)
     p.setPen(QColor("#E8B84E"))
-    p.setFont(QFont("Segoe UI", 40, QFont.Bold))
+    f=QFont("Segoe UI",40); f.setBold(True); p.setFont(f)
     p.drawText(pix.rect().adjusted(0, -110, 0, 0), Qt.AlignCenter, "FileNest")
     p.setPen(QColor("#F7D889"))
-    p.setFont(QFont("Segoe UI", 14, QFont.Bold))
+    f=QFont("Segoe UI",14); f.setBold(True); p.setFont(f)
     p.drawText(pix.rect().adjusted(0, -30, 0, 0), Qt.AlignCenter, "SMART FILE ORGANIZER")
     p.setPen(QColor("#FBFAF6"))
     p.setFont(QFont("Segoe UI", 13))
     p.drawText(pix.rect().adjusted(0, 30, 0, 0), Qt.AlignCenter, "By MEEM ONLINE ACADEMY")
-    p.setFont(QFont("Segoe UI", 12, QFont.StyleItalic))
+    f=QFont("Segoe UI",12); f.setItalic(True); p.setFont(f)
     p.drawText(pix.rect().adjusted(0, 90, 0, 0), Qt.AlignCenter,
                "Organize Everything. Find Anything.")
     p.setPen(QColor("#E8B84E"))

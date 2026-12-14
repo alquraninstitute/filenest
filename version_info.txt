@@ -6,10 +6,10 @@ VSVersionInfo(
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'MEEM ONLINE ACADEMY'),
       StringStruct('FileDescription', 'FileNest — Smart File Organizer & Drive Manager'),
-      StringStruct('FileVersion', '1.0.0'),
+      StringStruct('FileVersion', '1.0.1'),
       StringStruct('InternalName', 'FileNest'),
       StringStruct('LegalCopyright', '© 2026 MEEM ONLINE ACADEMY. All Rights Reserved.'),
       StringStruct('OriginalFilename', 'FileNest.exe'),
       StringStruct('ProductName', 'FileNest'),
-      StringStruct('ProductVersion', '1.0.0')])]),
+      StringStruct('ProductVersion', '1.0.1')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])])
