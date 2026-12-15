@@ -1,18 +1,14 @@
-test_categories (__main__.ClassificationTests.test_categories) ... ok
-test_extension_structure_and_custom (__main__.ClassificationTests.test_extension_structure_and_custom) ... ok
-test_permission_error_handled (__main__.SafetyTests.test_permission_error_handled) ... ok
-test_protected_and_conflicts (__main__.SafetyTests.test_protected_and_conflicts) ... ok
-test_copy_verify_conflict_and_undo_copy (__main__.ScanOrganizeTests.test_copy_verify_conflict_and_undo_copy) ... ok
-test_custom_extension_persisted (__main__.ScanOrganizeTests.test_custom_extension_persisted) ... ok
-test_duplicates_exact_and_same_name (__main__.ScanOrganizeTests.test_duplicates_exact_and_same_name) ... ok
-test_insufficient_space_blocks_copy (__main__.ScanOrganizeTests.test_insufficient_space_blocks_copy) ... ok
-test_move_and_undo_move (__main__.ScanOrganizeTests.test_move_and_undo_move) ... ok
-test_nested_scan_urdu_and_destination_excluded (__main__.ScanOrganizeTests.test_nested_scan_urdu_and_destination_excluded) ... ok
-test_reports_branded (__main__.ScanOrganizeTests.test_reports_branded) ... ok
-test_skip_duplicates_policy (__main__.ScanOrganizeTests.test_skip_duplicates_policy) ... ok
-test_unique_destination_never_overwrites (__main__.ScanOrganizeTests.test_unique_destination_never_overwrites) ... ok
-
-----------------------------------------------------------------------
-Ran 13 tests in 0.022s
-
-OK
+FileNest v1.1.0 — Test Report (2026-12-15)
+Automated tests: 19/19 PASS (python tests/test_filenest.py)
+- Classification incl. AEP; Easy Way type buttons CDR/PSD/JPG/PNG/AEP/ZIP/AI/EPS
+  alag alag filter (JPG != PNG, ZIP != RAR), Images = sab tasaveer
+- Folder scan nested + Urdu names, destination excluded
+- Sub-folders OFF = sirf chuna hua folder
+- Easy Way: CDR select -> saari CDR mili -> ek folder mein MOVE -> undo wapas
+- COPY originals barkarar, overwrite kabhi nahi (_001), subfolder option
+- Duplicates, skip policy, space check, custom extensions, branded reports,
+  protected locations, permission errors
+GUI asal chala kar screenshot liya gaya (offscreen PySide6): Easy Way page,
+CDR search ne demo folder se 4 CDR files dhoond kar list dikhayi.
+Windows EXE GitHub Actions (windows-latest) se banti hai; workflow pehle
+yehi tests chalata hai, phir FileNest.exe + Complete Package release v1.1.0.
