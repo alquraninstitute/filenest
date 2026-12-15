@@ -7,10 +7,12 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.classifier import classify, destination_folder
+from core.classifier import (EASY_TYPES, classify, destination_folder,
+                             filter_entries_by_type)
 from core.database import Database
 from core.duplicates import find_duplicates
-from core.organizer import Organizer, build_plan, check_space, undo_operation, unique_destination
+from core.organizer import (Organizer, build_flat_plan, build_plan, check_space,
+                            undo_operation, unique_destination)
 from core.reports import summarize, to_csv, to_html, to_txt
 from core.safety import is_protected, path_conflicts
 from core.scanner import Scanner
@@ -156,6 +158,106 @@ class ScanOrganizeTests(unittest.TestCase):
         for text in (to_txt(s), to_csv(s), to_html(s)):
             self.assertIn("MEEM ONLINE ACADEMY", text)
             self.assertIn("FileNest", text)
+
+
+class EasyWayTests(unittest.TestCase):
+    """Mufti Ji ka aasaan flow: folder -> type (CDR) -> list -> ek folder mein move."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.src = os.path.join(self.tmp.name, "mix")
+        self.dest = os.path.join(self.tmp.name, "CDR_Files")
+        os.makedirs(self.src)
+        os.makedirs(self.dest)
+        self.db = Database(os.path.join(self.tmp.name, "test.db"))
+        make(self.src, "design1.cdr", b"cdr-one")
+        make(self.src, "sub/design2.CDR", b"cdr-two!")
+        make(self.src, "sub/deep/design3.cdr", b"cdr-three")
+        make(self.src, "photo.jpg", b"jpg")
+        make(self.src, "notes.pdf", b"pdf")
+        make(self.src, "song.mp3", b"mp3")
+        make(self.src, "mystery.xyz", b"xyz")
+        make(self.src, "noextfile", b"none")
+
+    def tearDown(self):
+        self.db.close()
+        self.tmp.cleanup()
+
+    def test_easy_types_cover_requested_buttons(self):
+        keys = [k for k, _en, _ur, _exts in EASY_TYPES]
+        for needed in ("CDR", "PSD", "JPG", "PNG", "AEP", "ZIP", "AI", "EPS",
+                       "PDF", "Images", "Videos", "Audio", "Documents",
+                       "Archives", "Fonts", "ALL"):
+            self.assertIn(needed, keys)
+
+    def test_pick_cdr_finds_all_cdr_including_subfolders(self):
+        entries = Scanner([self.src]).run()["entries"]
+        cdr = filter_entries_by_type(entries, "CDR")
+        self.assertEqual({e["name"] for e in cdr},
+                         {"design1.cdr", "design2.CDR", "design3.cdr"})
+        self.assertEqual(len(filter_entries_by_type(entries, "ALL")), 8)
+        other = filter_entries_by_type(entries, "Other_Unknown")
+        self.assertEqual({e["name"] for e in other}, {"mystery.xyz", "noextfile"})
+
+    def test_jpg_png_aep_zip_alag_alag(self):
+        # Mufti Ji: CDR, PSD, JPG, PNG, AEP, ZIP, AI, EPS alag alag wazeh hon
+        make(self.src, "a.jpg"); make(self.src, "b.jpeg"); make(self.src, "c.png")
+        make(self.src, "project.aep"); make(self.src, "backup.zip")
+        make(self.src, "old.rar"); make(self.src, "logo.ai"); make(self.src, "art.eps")
+        make(self.src, "banner.psd")
+        entries = Scanner([self.src]).run()["entries"]
+        names = lambda key: {e["name"] for e in filter_entries_by_type(entries, key)}
+        self.assertEqual(names("JPG"), {"a.jpg", "b.jpeg", "photo.jpg"})
+        self.assertEqual(names("PNG"), {"c.png"})
+        self.assertEqual(names("AEP"), {"project.aep"})
+        self.assertEqual(names("ZIP"), {"backup.zip"})
+        self.assertEqual(names("Archives"), {"old.rar"})
+        self.assertEqual(names("AI"), {"logo.ai"})
+        self.assertEqual(names("EPS"), {"art.eps"})
+        self.assertEqual(names("PSD"), {"banner.psd"})
+        # Images button par sab tasaveer ikathi bhi milti hain
+        self.assertTrue({"a.jpg", "c.png", "photo.jpg"} <= names("Images"))
+        self.assertEqual(classify("project.aep")["folder"], "AEP")
+
+    def test_subfolders_off_only_top_folder(self):
+        entries = Scanner([self.src], recursive=False).run()["entries"]
+        self.assertEqual({e["name"] for e in entries},
+                         {"design1.cdr", "photo.jpg", "notes.pdf", "song.mp3",
+                          "mystery.xyz", "noextfile"})
+
+    def test_move_selected_cdr_into_one_folder_and_undo(self):
+        entries = Scanner([self.src]).run()["entries"]
+        cdr = filter_entries_by_type(entries, "CDR")
+        plan = build_flat_plan(cdr, self.dest)
+        # seedha destination folder mein, koi category sub-folder nahi
+        self.assertTrue(all(p["dest_folder"] == self.dest for p in plan))
+        result = Organizer(self.db).execute(plan, self.dest, mode="move",
+                                            structure="flat", verify=True)
+        self.assertEqual(result["done"], 3)
+        self.assertEqual(sorted(os.listdir(self.dest)),
+                         ["design1.cdr", "design2.CDR", "design3.cdr"])
+        for p in plan:
+            self.assertFalse(os.path.exists(p["path"]))   # purani jagah se hat gayi
+        self.assertTrue(os.path.exists(os.path.join(self.src, "photo.jpg")))
+        undo = undo_operation(self.db, result["operation_id"])
+        self.assertEqual(undo["restored"], 3)
+        for p in plan:
+            self.assertTrue(os.path.exists(p["path"]))
+
+    def test_copy_keeps_originals_and_never_overwrites(self):
+        make(self.dest, "design1.cdr", b"pehle se maujood")
+        entries = Scanner([self.src]).run()["entries"]
+        cdr = filter_entries_by_type(entries, "CDR")
+        plan = build_flat_plan(cdr, self.dest, subfolder="CDR")
+        self.assertTrue(all(p["dest_folder"] == os.path.join(self.dest, "CDR")
+                            for p in plan))
+        result = Organizer(self.db).execute(plan, self.dest, mode="copy",
+                                            structure="flat", verify=True)
+        self.assertEqual(result["done"], 3)
+        for p in plan:
+            self.assertTrue(os.path.exists(p["path"]))       # original barkarar
+            self.assertTrue(os.path.exists(p["dest_path"]))
+        with open(os.path.join(self.dest, "design1.cdr"), "rb") as f:
+            self.assertEqual(f.read(), b"pehle se maujood")  # overwrite nahi hua
 
 
 class SafetyTests(unittest.TestCase):
