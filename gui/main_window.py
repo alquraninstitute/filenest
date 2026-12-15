@@ -24,10 +24,11 @@ from core.reports import summarize, write_report
 from core.safety import is_protected, path_conflicts
 from core.scanner import Scanner
 from .charts import BarChart
+from .easy import EasyPageMixin
 from .theme import DARK_QSS, LIGHT_QSS
 
 APP_NAME = "FileNest"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.1.0"
 TAGLINE = "Organize Everything. Find Anything."
 
 
@@ -72,8 +73,8 @@ def _set_row(table, row, values, checkable=False, checked=True):
         table.setItem(row, col, item)
 
 
-class MainWindow(QMainWindow):
-    PAGES = ["Dashboard", "Scan Folder", "Scan Drive", "File Organizer",
+class MainWindow(EasyPageMixin, QMainWindow):
+    PAGES = ["Easy Way — آسان طریقہ", "Scan Folder", "Scan Drive", "File Organizer",
              "File Search", "Duplicate Finder", "Storage Analyzer",
              "Custom Extensions", "History & Reports", "Settings", "About FileNest"]
 
@@ -132,11 +133,11 @@ class MainWindow(QMainWindow):
 
         right = QVBoxLayout()
         right.setContentsMargins(18, 14, 18, 10)
-        self.page_title = QLabel("Dashboard")
+        self.page_title = QLabel(self.PAGES[0])
         self.page_title.setObjectName("pageTitle")
         right.addWidget(self.page_title)
         self.stack = QStackedWidget()
-        self.stack.addWidget(self._dashboard_page())
+        self.stack.addWidget(self._easy_page())
         self.stack.addWidget(self._scan_page())
         self.stack.addWidget(self._drive_page())
         self.stack.addWidget(self._organizer_page())
@@ -187,53 +188,9 @@ class MainWindow(QMainWindow):
         lay.addWidget(lab)
         return frame, value
 
-    # ------------------------------------------------------------ Dashboard
-    def _dashboard_page(self):
-        page = QWidget()
-        lay = QVBoxLayout(page)
-        head = QLabel("FileNest — Smart File Organizer\n"
-                      "Developed by MEEM ONLINE ACADEMY")
-        head.setStyleSheet("font-size:15px; font-weight:bold;")
-        lay.addWidget(head)
-        row = QHBoxLayout()
-        self.card_files_frame, self.card_files = self._card("Total files scanned")
-        self.card_size_frame, self.card_size = self._card("Total storage size")
-        self.card_cats_frame, self.card_cats = self._card("Categories found")
-        self.card_unknown_frame, self.card_unknown = self._card("Unknown extensions")
-        for f in (self.card_files_frame, self.card_size_frame,
-                  self.card_cats_frame, self.card_unknown_frame):
-            row.addWidget(f)
-        lay.addLayout(row)
-        self.dash_chart = BarChart()
-        lay.addWidget(QLabel("Storage by category"))
-        lay.addWidget(self.dash_chart)
-        btns = QHBoxLayout()
-        scan_btn = _btn("Scan a Folder", gold=True)
-        scan_btn.clicked.connect(lambda: self._goto(1))
-        drive_btn = _btn("Scan a Drive")
-        drive_btn.clicked.connect(lambda: self._goto(2))
-        org_btn = _btn("Open File Organizer")
-        org_btn.clicked.connect(lambda: self._goto(3))
-        btns.addWidget(scan_btn)
-        btns.addWidget(drive_btn)
-        btns.addWidget(org_btn)
-        btns.addStretch()
-        lay.addLayout(btns)
-        lay.addStretch()
-        return page
-
     def _refresh_dashboard(self):
-        self.card_files.setText(f"{len(self.entries):,}")
-        self.card_size.setText(human_size(sum(e['size'] for e in self.entries)))
-        cats = Counter(e["category"] for e in self.entries)
-        self.card_cats.setText(str(len(cats)))
-        self.card_unknown.setText(str(len({e['ext'] for e in self.entries
-                                            if e['category'].startswith('Other')})))
-        sizes = defaultdict(int)
-        for e in self.entries:
-            sizes[e["category"]] += e["size"]
-        self.dash_chart.set_data([(k, v, human_size(v)) for k, v in
-                                  sorted(sizes.items(), key=lambda kv: -kv[1])])
+        # Easy Way home hai; advanced pages apne results khud refresh karte hain.
+        pass
 
     # ----------------------------------------------------------------- Scan
     def _scan_page(self):
