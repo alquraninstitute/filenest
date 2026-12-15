@@ -47,6 +47,23 @@ def build_plan(entries, destination, structure="category"):
     return plan
 
 
+def build_flat_plan(entries, destination, subfolder=None):
+    """Easy Way plan: every selected file goes straight into the chosen
+    destination folder (optionally one named sub-folder inside it).
+    Conflict-safe names, never overwrites."""
+    folder = os.path.join(destination, subfolder) if subfolder else destination
+    plan, reserved = [], set()
+    for e in entries:
+        dest = unique_destination(folder, e["name"], reserved)
+        reserved.add(os.path.normcase(dest))
+        item = dict(e)
+        item["dest_folder"] = folder
+        item["dest_path"] = dest
+        item["status"] = "Ready"
+        plan.append(item)
+    return plan
+
+
 def check_space(plan, destination, mode="copy"):
     """(ok, needed, free). Move on same volume needs ~0 extra."""
     needed = sum(i["size"] for i in plan)
