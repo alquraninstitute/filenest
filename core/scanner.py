@@ -4,15 +4,17 @@ import threading
 import time
 
 from .classifier import build_map, classify
-from .safety import is_inside
+from .safety import PROTECTED_NAMES, is_inside
 
 
 class Scanner:
-    def __init__(self, sources, exclude_dirs=None, custom=None, follow_symlinks=False):
+    def __init__(self, sources, exclude_dirs=None, custom=None, follow_symlinks=False,
+                 recursive=True):
         self.sources = [str(s) for s in sources]
         self.exclude_dirs = [os.path.abspath(str(d)) for d in (exclude_dirs or [])]
         self.ext_map = build_map(custom)
         self.follow_symlinks = follow_symlinks
+        self.recursive = recursive   # False = only the chosen folder, no sub-folders
         self.pause_event = threading.Event()   # set = paused
         self.cancel_event = threading.Event()
         self.entries = []
@@ -48,7 +50,7 @@ class Scanner:
             if os.path.isfile(src):
                 self._add_file(src)
             elif os.path.isdir(src):
-                stack.append(src)
+                stack.append((src, 0))
             else:
                 self.errors.append({"path": src, "error": "Source not found"})
         last_report = 0.0
@@ -58,7 +60,7 @@ class Scanner:
             self._wait_if_paused()
             if self.cancel_event.is_set():
                 break
-            current = stack.pop()
+            current, depth = stack.pop()
             try:
                 real = os.path.realpath(current)
             except OSError:
@@ -83,8 +85,14 @@ class Scanner:
                     if child.is_dir(follow_symlinks=False):
                         if is_link and not self.follow_symlinks:
                             continue
+                        if not self.recursive:
+                            continue   # Easy Way: sirf chuna hua folder
+                        if (depth == 0 and child.name.lower() in PROTECTED_NAMES
+                                and os.path.dirname(os.path.abspath(current))
+                                == os.path.abspath(current)):
+                            continue   # poori drive search: system folders chhod dein
                         if not self._excluded(child.path):
-                            stack.append(child.path)
+                            stack.append((child.path, depth + 1))
                     elif child.is_file(follow_symlinks=False):
                         if is_link and not self.follow_symlinks:
                             continue

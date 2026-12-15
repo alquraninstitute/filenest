@@ -1,7 +1,25 @@
 # FileNest — User Manual / رہنما کتابچہ
 ### FileNest by MEEM ONLINE ACADEMY — Organize Everything. Find Anything.
 
-## English
+## Easy Way — آسان طریقہ (sab se aasaan, pehla page)
+1. **Step 1 — Drive ya Folder Chunein:** poori hard disk search karni hai
+   to drive chunein (maslan D drive) aur **Poori Drive Search Karein**
+   dabayen; sirf ek folder dekhna hai to folder chunein. Ek waqt mein
+   sirf ek type search hoti hai.
+2. **Step 2 — File Type Chunein:** bara button dabayen — CDR, PSD, JPG, PNG,
+   AEP (After Effects), ZIP, AI, EPS alag alag hain, baqi types bhi hain.
+   Software saari woh files dhoond kar dikha dega.
+3. **Step 3 — Mili Hui Files:** jo files chahiyein un par tick rehne dein.
+4. **Step 4 — Kahan Rakhni Hain:** destination folder chunein, phir
+   **MOVE (Default)** dabayen — files wahan chali jayengi, purani jagah
+   khaali ho jayegi. **COPY** sirf tab jab purani jagah bhi rakhni hon.
+   Galti ho jaye to **Undo** se wapas aa sakti hain. Koi file overwrite
+   nahi hoti.
+
+Advanced kaam (poori drive scan, duplicates, reports) left side wale
+pages par hai.
+
+## English (Advanced pages)
 1. **Scan Folder:** Add one or more source folders (or use Scan Drive for a
    whole internal/external/USB drive). Choose a destination folder, structure
    (Category-wise or Extension-wise) and COPY (default) or MOVE. Press

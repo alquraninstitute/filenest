@@ -39,6 +39,26 @@ QProgressBar {{ border: 1px solid #C9D2DE; border-radius: 6px; background: {WHIT
 QProgressBar::chunk {{ background: {GOLD}; border-radius: 5px; }}
 QGroupBox {{ border: 1px solid #E8DFC8; border-radius: 9px; margin-top: 10px;
   padding-top: 8px; font-weight: bold; color: {NAVY}; }}
+QFrame.stepCard {{ background: {WHITE}; border: 1px solid #E8DFC8;
+  border-radius: 12px; }}
+QLabel.stepTitle {{ color: {NAVY}; font-size: 17px; font-weight: bold; }}
+QLabel.stepDesc {{ color: {NAVY2}; font-size: 13px; }}
+QLabel.pathLabel {{ color: {TEXT}; font-size: 13px; font-weight: bold;
+  background: {CREAM}; border: 1px dashed #C9D2DE; border-radius: 7px;
+  padding: 8px 10px; }}
+QLabel.countLabel {{ color: {NAVY}; font-size: 15px; font-weight: bold; }}
+QPushButton.big {{ font-size: 15px; font-weight: bold; padding: 13px 22px;
+  border-radius: 9px; }}
+QPushButton.bigGold {{ background: {GOLD}; color: {NAVY}; font-size: 16px;
+  font-weight: bold; padding: 14px 26px; border-radius: 9px; }}
+QPushButton.bigGold:hover {{ background: {LIGHT_GOLD}; }}
+QPushButton.typeBtn {{ background: {CREAM}; color: {NAVY};
+  border: 2px solid #C9D2DE; border-radius: 10px; padding: 10px 6px;
+  font-size: 15px; font-weight: bold; }}
+QPushButton.typeBtn:hover {{ border-color: {GOLD}; }}
+QPushButton.typeBtn:checked {{ background: {GOLD}; color: {NAVY};
+  border: 2px solid {NAVY}; }}
+QCheckBox {{ font-size: 13px; spacing: 7px; }}
 """
 
 DARK_QSS = LIGHT_QSS.replace(CREAM, "#0E2238").replace(WHITE, "#16334F") \
